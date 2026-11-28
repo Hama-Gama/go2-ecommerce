@@ -16,3 +16,7 @@ api/api-server
 # Logs
 *.log
 uploads/
+.env
+
+.env.*
+!.env.example
