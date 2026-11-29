@@ -57,12 +57,14 @@ CREATE TABLE inventories (
 -- Тестовые данные для мгновенного поиска
 INSERT INTO categories (id, name, slug) VALUES (1, 'Electronics', 'electronics');
 
-INSERT INTO products (id, category_id, title, slug, description, price, stock, image_url) VALUES
-(1, 1, 'Pro Wireless Gaming Mouse', 'pro-wireless-gaming-mouse', 'Ultra lightweight gaming mouse with high precision sensor', 89.99, 50, ''),
-(2, 1, 'Mechanical Keyboard RGB', 'mechanical-keyboard-rgb', 'Tactile mechanical keyboard with customizable RGB backlight', 129.99, 3, ''),
-(3, 1, 'Noise Canceling Headphones', 'noise-canceling-headphones', 'Over-ear Bluetooth headphones with active noise cancellation', 199.99, 0, '');
+INSERT INTO products (id, category_id, title, slug, description, price, image_url) VALUES
+(1, 1, 'Pro Wireless Gaming Mouse', 'pro-wireless-gaming-mouse', 'Ultra lightweight gaming mouse with high precision sensor', 89.99, ''),
+(2, 1, 'Mechanical Keyboard RGB', 'mechanical-keyboard-rgb', 'Tactile mechanical keyboard with customizable RGB backlight', 129.99, ''),
+(3, 1, 'Noise Canceling Headphones', 'noise-canceling-headphones', 'Over-ear Bluetooth headphones with active noise cancellation', 199.99, '');
 
 -- Сбрасываем sequence после ручной вставки ID, чтобы новые товары из админки получали ID = 4 и выше
+INSERT INTO inventories (product_id, stock) VALUES (1, 50), (2, 3), (3, 0);
+
 SELECT setval('products_id_seq', (SELECT MAX(id) FROM products));
 SELECT setval('categories_id_seq', (SELECT MAX(id) FROM categories));
 

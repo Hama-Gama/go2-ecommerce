@@ -21,3 +21,5 @@ uploads/
 .env.*
 !.env.example
 bin/
+!.env.example
+!.env.prod.example

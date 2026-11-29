@@ -2,3 +2,8 @@ node_modules
 .next
 .git
 Dockerfile
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
