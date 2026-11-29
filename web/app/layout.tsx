@@ -8,7 +8,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-	title: 'Go E-Commerce Store',
+	title: 'Go E-Commerce Store v2',
 	description: 'Next.js Frontend for Go Backend',
 }
 
