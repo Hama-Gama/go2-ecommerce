@@ -1,5 +1,14 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+
+
 services:
   postgres:
+    logging: *default-logging
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -13,8 +22,10 @@ services:
       timeout: 5s
       retries: 10
     restart: always
+    mem_limit: 768m
 
   redis:
+    logging: *default-logging
     image: redis:7-alpine
     command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "volatile-lru"]
     healthcheck:
@@ -23,8 +34,10 @@ services:
       timeout: 3s
       retries: 10
     restart: always
+    mem_limit: 128m
 
   migrate:
+    logging: *default-logging
     image: migrate/migrate:v4.17.1
     volumes:
       - ./api/migrations:/migrations:ro
@@ -38,6 +51,7 @@ services:
     restart: "no"
 
   api:
+    logging: *default-logging
     image: ghcr.io/hama-gama/go2-ecommerce-api:${TAG}
     build:
       context: ./api
@@ -66,8 +80,10 @@ services:
       retries: 5
       start_period: 10s
     restart: always
+    mem_limit: 256m
 
   web:
+    logging: *default-logging
     image: ghcr.io/hama-gama/go2-ecommerce-web:${TAG}
     build:
       context: ./web
@@ -85,6 +101,8 @@ services:
       retries: 5
       start_period: 15s
     restart: always
-
+    mem_limit: 512m
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=384"
 volumes:
   postgres_data:
