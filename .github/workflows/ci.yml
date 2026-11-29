@@ -121,3 +121,20 @@ jobs:
         run: |
           TAG="${GITHUB_SHA::7}"
           ssh "$DEPLOY_USER@$DEPLOY_HOST" "set -e; cd ~/app; grep '^TAG=' .env | cut -d= -f2 > .prev_tag; sed -i 's/^TAG=.*/TAG=$TAG/' .env; docker compose -f docker-compose.prod.yml pull; docker compose -f docker-compose.prod.yml up -d --remove-orphans"
+
+      - name: Health check (with rollback)
+        run: |
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://shop.hama-dev.ru/health || true)
+            echo "attempt $i: $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 5
+          done
+          echo "Health check failed, rolling back"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" 'set -e; cd ~/app; PREV=$(cat .prev_tag); sed -i "s/^TAG=.*/TAG=$PREV/" .env; docker compose -f docker-compose.prod.yml up -d --remove-orphans'
+          exit 1
+
+      - name: Prune old images
+        if: success()
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" 'docker image prune -af --filter "until=72h"'
